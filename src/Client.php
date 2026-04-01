@@ -12,14 +12,15 @@ use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Promise\Utils;
 use Imgbox\Internal\Constants;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Log\LoggerInterface;
 
 final class Client
 {
     private GuzzleClient $http;
 
-    private bool $loggingEnabled = true;
+    private ?LoggerInterface $logger;
 
-    public function __construct(?GuzzleClient $http = null, bool $loggingEnabled = true)
+    public function __construct(?GuzzleClient $http = null, ?LoggerInterface $logger = null)
     {
         $this->http = $http ?? new GuzzleClient([
             'base_uri' => Constants::BASE_URL . '/',
@@ -30,12 +31,12 @@ final class Client
                 'Connection' => 'keep-alive',
             ],
         ]);
-        $this->loggingEnabled = $loggingEnabled;
+        $this->logger = $logger;
     }
 
-    public function setLoggingEnabled(bool $enabled): void
+    public function setLogger(?LoggerInterface $logger): void
     {
-        $this->loggingEnabled = $enabled;
+        $this->logger = $logger;
     }
 
     /**
@@ -53,7 +54,7 @@ final class Client
     public function upload(string|array $images, array $options = []): array
     {
         if (isset($options['logger']) && $options['logger'] === false) {
-            $this->loggingEnabled = false;
+            $this->logger = null;
         }
 
         try {
@@ -97,7 +98,7 @@ final class Client
     public function deleteGallery(string $galleryEditUrl, array $options = []): array
     {
         if (isset($options['logger']) && $options['logger'] === false) {
-            $this->loggingEnabled = false;
+            $this->logger = null;
         }
 
         try {
@@ -151,7 +152,7 @@ final class Client
     public function updateComment(string $galleryEditUrl, array $options = []): array
     {
         if (isset($options['logger']) && $options['logger'] === false) {
-            $this->loggingEnabled = false;
+            $this->logger = null;
         }
 
         try {
@@ -209,7 +210,7 @@ final class Client
     public function getImages(array $options): array
     {
         if (isset($options['logger']) && $options['logger'] === false) {
-            $this->loggingEnabled = false;
+            $this->logger = null;
         }
 
         try {
@@ -266,7 +267,7 @@ final class Client
     public function getGalleries(array $options): array
     {
         if (isset($options['logger']) && $options['logger'] === false) {
-            $this->loggingEnabled = false;
+            $this->logger = null;
         }
 
         try {
@@ -319,7 +320,7 @@ final class Client
     public function deleteImages(array $imagesUrl, array $options): array
     {
         if (isset($options['logger']) && $options['logger'] === false) {
-            $this->loggingEnabled = false;
+            $this->logger = null;
         }
 
         try {
@@ -818,12 +819,13 @@ final class Client
 
     private function logRequest(string $method, string $uri, string $extra = ''): void
     {
-        if (! $this->loggingEnabled) {
+        if ($this->logger === null) {
             return;
         }
 
-        $line = strtoupper($method) . ' request to ' . $uri . ($extra !== '' ? ' with ' . $extra : '');
-        error_log($line);
+        $this->logger->error(
+            strtoupper($method) . ' request to ' . $uri . ($extra !== '' ? ' with ' . $extra : ''),
+        );
     }
 
     /**

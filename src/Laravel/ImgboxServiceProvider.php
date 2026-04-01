@@ -6,6 +6,7 @@ namespace Imgbox\Laravel;
 
 use Illuminate\Support\ServiceProvider;
 use Imgbox\Client;
+use Psr\Log\LoggerInterface;
 
 final class ImgboxServiceProvider extends ServiceProvider
 {
@@ -17,10 +18,11 @@ final class ImgboxServiceProvider extends ServiceProvider
             /** @var \Illuminate\Contracts\Config\Repository $config */
             $config = $app['config'];
 
-            return new Client(
-                null,
-                (bool) $config->get('imgbox.logger', false)
-            );
+            $logger = $config->get('imgbox.logger', false)
+                ? $app->make(LoggerInterface::class)
+                : null;
+
+            return new Client(null, $logger);
         });
     }
 
