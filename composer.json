@@ -1,5 +1,5 @@
 {
-    "name": "empun/imgbox-php",
+    "name": "psycongaroo/imgbox-php",
     "description": "Lightweight Imgbox API client for PHP and Laravel. Port of imgbox-js.",
     "type": "library",
     "license": "MIT",
